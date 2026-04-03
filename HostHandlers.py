@@ -109,7 +109,9 @@ async def create_shop_start(message: Message, state: FSMContext):
             reply_markup=kb.kbpay(invoice.bot_invoice_url)
         )
 
-@HostRouter.callback_query(F.data == "checkpay_bot" & StateFilter(PaidBot.waiting_for_payment))
+@HostRouter.callback_query(
+    (F.data == "checkpay_bot") & StateFilter(PaidBot.waiting_for_payment)
+)
 async def check_paid_bot(callback: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     invoice_id = data.get("invoice_id")
@@ -128,11 +130,15 @@ async def check_paid_bot(callback: CallbackQuery, state: FSMContext):
 
     if invoice and str(invoice.status).lower() == "paid":
         # Платёж прошёл — создаём магазин
-        await callback.message.answer("✅ Оплата прошла! Теперь отправьте API токен бота из @BotFather")
+        await callback.message.answer(
+            "✅ Оплата прошла! Теперь отправьте API токен бота из @BotFather"
+        )
         await state.clear()
         await state.set_state(CreateShop.waiting_token)
     else:
-        await callback.message.answer("⏳ Платёж ещё не подтверждён. Попробуйте позже.")
+        await callback.message.answer(
+            "⏳ Платёж ещё не подтверждён. Попробуйте позже."
+        )
         await callback.answer()
 
 
